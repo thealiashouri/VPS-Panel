@@ -1,0 +1,30 @@
+[Unit]
+Description=VPS Panel — self-hosted hosting control panel
+Documentation=https://github.com/vps-panel/vps-panel
+After=network-online.target mariadb.service
+Wants=network-online.target
+Requires=network.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/opt/vpspanel/current
+EnvironmentFile=/etc/vpspanel/panel.env
+ExecStart=/opt/vpspanel/venv/bin/uvicorn panel.main:app --host 127.0.0.1 --port 8000 --workers 1 --proxy-headers --forwarded-allow-ips 127.0.0.1
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=30
+KillSignal=SIGTERM
+UMask=0027
+LimitNOFILE=65535
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+ReadWritePaths=/var/lib/vpspanel /etc/nginx /etc/php /etc/letsencrypt /etc/cron.d /etc/vpspanel /var/log/vpspanel
+
+[Install]
+WantedBy=multi-user.target
